@@ -17,7 +17,12 @@ Open the **Releases** page of this repo and download `SkyHoops3D.apk` from the *
 
 ## Play on a TV
 
-Use your phone's screen mirroring (Smart View / Cast screen / Miracast). The camera stays on the phone, so stand in front of the phone and watch the TV. A native Android TV launcher is planned next.
+**Option 1 - Mirror your phone:** use Smart View / Cast screen / Miracast. The camera stays on the phone.
+
+**Option 2 - Install on Android TV / Google TV:** install `SkyHoops3D.apk` on the TV (e.g. with the "Send Files to TV" app or `adb install`). It appears in the TV launcher as **SkyHoops 3D**.
+- Plug a **USB webcam** into the TV, open the game, press **Menu** (or ☰), choose **Enable Camera Throw** and allow the camera. Place the webcam so it sees you from the chest up.
+- Remote: **D-pad** moves the player, **OK** holds/releases the shot meter, **Menu** (or Play/Pause) opens the menu, **Back** closes menus.
+- Not every TV exposes USB webcams to apps. If the TV supports `android.hardware.camera.external` it works; otherwise use Option 1.
 
 ## Project layout
 

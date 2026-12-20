@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
@@ -52,7 +53,10 @@ class MainActivity : Activity() {
             webViewClient = AssetClient()
             webChromeClient = GameChromeClient()
         }
+        webView.isFocusable = true
+        webView.isFocusableInTouchMode = true
         setContentView(webView)
+        webView.requestFocus()
         enterImmersive()
 
         // Ask for the camera up-front so the hand-tracking starts without a second prompt.
@@ -82,6 +86,28 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) enterImmersive()
+    }
+
+    /** Back closes menus/pickers inside the game first, and only exits from the plain play screen. */
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        webView.evaluateJavascript("(window.onBackKey && window.onBackKey()) ? 'handled' : 'exit'") { result ->
+            if (result == null || !result.contains("handled")) {
+                @Suppress("DEPRECATION")
+                super.onBackPressed()
+            }
+        }
+    }
+
+    /** TV remote: Menu / Play-Pause toggles the game menu. D-pad moves, OK shoots (handled in the page). */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+            keyCode == KeyEvent.KEYCODE_BUTTON_Y
+        ) {
+            webView.evaluateJavascript("toggleMenu()", null)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
