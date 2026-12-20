@@ -118,7 +118,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Serves https://appassets.androidplatform.net/game/** straight from the APK assets. */
+    /** Serves the game files under /game/ straight from the APK assets. */
     private inner class AssetClient : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             val uri = request.url
