@@ -35,7 +35,7 @@ def cmu(rig,f,a,b,yaw=None,loop=0,aim=None,drift='zero',mirror=False):
     J,P,R=bvh.load(f'/tmp/cmu/data/{f}.bvh');n={j['n']:i for i,j in enumerate(J)};sc=1/1.0
     RT=R[0];PT=P[0]
     legS=PT[n['LeftUpLeg'],1]-PT[n['LeftFoot'],1];legT=rig.P[B+'L Thigh'][1]-rig.P[B+'L Foot'][1];k=legT/legS
-    fr=np.arange(a,b+(1 if not loop else 0),2)
+    fr=np.arange(a,b+(1 if not loop else 0),1)
     if aim is not None:
         r=P[aim[0]:aim[1],n['RightHand']].mean(0)-P[aim[0]:aim[1],n['RightArm']].mean(0);yaw=-np.arctan2(r[0],r[2])
     elif yaw is None:
