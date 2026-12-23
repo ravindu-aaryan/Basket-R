@@ -1,0 +1,9 @@
+{
+  "name": "basket-r-game",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --target=chrome80 --outfile=../app/src/main/assets/game/game.js"
+  },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

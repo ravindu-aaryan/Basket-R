@@ -154,7 +154,7 @@ class MainActivity : Activity() {
                 val stream = assets.open(assetPath)
                 WebResourceResponse(mimeFor(assetPath), null, 200, "OK", mapOf(
                     "Access-Control-Allow-Origin" to "*",
-                    "Cache-Control" to "max-age=86400"
+                    "Cache-Control" to "no-cache"
                 ), stream)
             } catch (e: IOException) {
                 WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), "".byteInputStream())
@@ -197,6 +197,8 @@ class MainActivity : Activity() {
         "woff2" -> "font/woff2"
         "json" -> "application/json"
         "png" -> "image/png"
+        "webp" -> "image/webp"
+        "jpg" -> "image/jpeg"
         "svg" -> "image/svg+xml"
         else -> "application/octet-stream" // .data, .tflite, .binarypb
     }

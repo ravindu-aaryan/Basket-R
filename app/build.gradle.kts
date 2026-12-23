@@ -11,8 +11,19 @@ android {
         applicationId = "com.skyhoops.game"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
+    }
+
+    // One fixed sideload key, so every new build installs as an update over the last one.
+    // It is public on purpose: use a private key for anything you put on the Play Store.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("sideload.keystore")
+            storePassword = "android"
+            keyAlias = "sideload"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -23,7 +34,7 @@ android {
 
     // The game ships large pre-compressed MediaPipe model files; keep them byte-identical.
     androidResources {
-        noCompress += listOf("wasm", "data", "tflite", "binarypb", "woff2")
+        noCompress += listOf("data", "tflite", "binarypb", "woff2", "webp", "jpg")
     }
 
     compileOptions {

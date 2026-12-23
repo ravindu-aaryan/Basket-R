@@ -1,0 +1,9 @@
+import * as THREE from 'three';import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+window.THREE=THREE;const q=new URLSearchParams(location.search);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(+q.get('w')||1600,+q.get('h')||900);r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x2a2f38);s.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture;s.environmentIntensity=.45;
+const k=new THREE.DirectionalLight(0xfff2e0,2.6);k.position.set(3,6,5);s.add(k);const b=new THREE.DirectionalLight(0x9fc0ff,1.6);b.position.set(-3,4,-5);s.add(b);
+const T=new THREE.TextureLoader(),tx=(f,c)=>{const t=T.load('out/'+f);t.flipY=false;if(c)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+window.load=async(id,fem)=>{const g=await new GLTFLoader().loadAsync('out/'+id+'.glb');const M={head:()=>new THREE.MeshStandardMaterial({map:tx(id+'_head.jpg',1),normalMap:tx(id+'_head_n.jpg'),roughness:.55}),hair:()=>new THREE.MeshStandardMaterial({map:tx(id+'_hair.webp',1),alphaTest:.35,side:2,roughness:.7}),chest:()=>new THREE.MeshStandardMaterial({map:tx(id+'_chest.jpg',1),roughness:.6}),body:()=>new THREE.MeshStandardMaterial({map:tx(id+'_body.jpg',1),normalMap:tx((fem?'f':'m')+'_body_n.jpg'),roughnessMap:tx((fem?'f':'m')+'_body_r.jpg'),roughness:1}),low:()=>new THREE.MeshStandardMaterial({map:tx(id+'_low.jpg',1),normalMap:tx('f_low_n.jpg'),roughnessMap:tx('f_low_r.jpg'),roughness:1})};
+g.scene.traverse(o=>{if(o.isMesh){o.material=M[o.material.name.split('.')[0]]();o.frustumCulled=false}});s.add(g.scene);return g};
+window.loadRaw=u=>new GLTFLoader().loadAsync(u);window.S=s;window.R=r;window.cam=new THREE.PerspectiveCamera(26,r.domElement.width/r.domElement.height,.1,50);

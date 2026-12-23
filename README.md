@@ -1,6 +1,6 @@
 # SkyHoops 3D (Basket-R)
 
-A 3D basketball shooting game for Android. Use your phone's camera to shoot with real hand motions (MediaPipe hand tracking), pick from six 3D human players, and mirror/cast to a TV.
+A realistic 3D basketball shooting game for Android phones and Android TV. Shoot with your real body through the camera, with eight human players animated from real basketball motion capture, in a full arena.
 
 ## Download
 
@@ -8,36 +8,30 @@ Open the **Releases** page of this repo and download `SkyHoops3D.apk` from the *
 
 ## Play
 
-- Tap **📷 Enable Camera Throw** and allow camera access.
-  - **Upward Shoot:** lower your hand to load the ball, flick it up through the green release line.
-  - **Grab & Release:** close your fist or pinch to hold the ball, open your hand to shoot.
-- Touch/mouse: hold the **SHOOT** button (or drag on the court) and release on the green zone.
-- **🧑 Players** opens the character picker (Jay, Marcus, Sofia, Aarav, Liam, Mei). Your pick is remembered.
-- Modes: Around the World, 60-second contest, free shootaround.
+- **Touch:** hold anywhere (or HOLD), release when the meter is in the green. Drag while holding to aim by hand.
+- **Camera:** choose **Play with camera**. *Full body* (default): stand 2-3 m back, hands down, then shoot up over your head. *Hand flick* and *Grab* work close to the phone. A steady, repeatable motion is rewarded: the game learns your own shooting speed.
+- **Remote / keyboard / gamepad:** OK, Enter, Space or A = hold and release the shot. D-pad = move. Menu = pause. Back = back.
+- **Modes:** Around the World, Versus (AI opponent: Rookie, Pro, Legend), 60s Shootout, Free Shoot.
+- **Graphics:** Auto adjusts to the device. Force Low/Med/High in the pause menu.
 
 ## Play on a TV
 
 **Option 1 - Mirror your phone:** use Smart View / Cast screen / Miracast. The camera stays on the phone.
 
 **Option 2 - Install on Android TV / Google TV:** install `SkyHoops3D.apk` on the TV (e.g. with the "Send Files to TV" app or `adb install`). It appears in the TV launcher as **SkyHoops 3D**.
-- Plug a **USB webcam** into the TV, open the game, press **Menu** (or ☰), choose **Enable Camera Throw** and allow the camera. Place the webcam so it sees you from the chest up.
-- Remote: **D-pad** moves the player, **OK** holds/releases the shot meter, **Menu** (or Play/Pause) opens the menu, **Back** closes menus.
+- Plug a **USB webcam** into the TV, open the game and choose **Play with camera**. Place it so it sees you from the hips up, 2-3 m away.
 - Not every TV exposes USB webcams to apps. If the TV supports `android.hardware.camera.external` it works; otherwise use Option 1.
 
 ## Project layout
 
-- `app/src/main/assets/game/` - the game (HTML/JS, bundled Three.js, MediaPipe Hands, fonts, Tailwind CSS). Works offline.
-- `app/src/main/java/com/skyhoops/game/MainActivity.kt` - full-screen WebView host, camera permission bridge, serves assets over a secure origin.
+- `game-src/` - game source (three.js modules). Build with `npm ci && npm run build`; this writes `game.js` into the app assets.
+- `app/src/main/assets/game/` - the finished game: page, styles, 3D models, textures, motion data, MediaPipe. Works offline.
+- `tools/art-pipeline/` - the Blender/Python scripts that built the players, crowd, court and animations.
+- `app/src/main/java/.../MainActivity.kt` - full-screen WebView host and camera permission bridge.
 - `.github/workflows/android.yml` - builds the APK on every push and publishes it to the `latest` release.
 
-## Build locally
+Builds are signed with the public key in `app/sideload.keystore`, so updates install over each other. Use your own private key for the Play Store.
 
-Android Studio: open this folder and run the `app` configuration. Or with Gradle 8.9+, JDK 17 and the Android SDK: `gradle assembleDebug`.
+## Credits
 
-## Rebuilding the Tailwind CSS (only if you change classes in the HTML)
-
-```
-npm i tailwindcss@3.4.17
-echo '@tailwind base;@tailwind components;@tailwind utilities;' > in.css
-npx tailwindcss --content app/src/main/assets/game/index.html -i in.css -o app/src/main/assets/game/tailwind.css --minify
-```
+See `app/src/main/assets/game/CREDITS.txt`: Microsoft Rocketbox avatars (MIT), CMU motion capture database, three.js, MediaPipe, Teko and Inter fonts.
