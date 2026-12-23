@@ -11,8 +11,8 @@ android {
         applicationId = "com.skyhoops.game"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "3.0"
+        versionCode = 5
+        versionName = "3.1"
     }
 
     // One fixed sideload key, so every new build installs as an update over the last one.

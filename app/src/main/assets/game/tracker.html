@@ -11,14 +11,16 @@ async function camera() { // phones: front camera. TVs: any USB webcam, which re
   for (const q of [{ ...size, facingMode: 'user' }, size, true]) try { return await navigator.mediaDevices.getUserMedia({ video: q, audio: false }); } catch (e) { err = e; if (e.name === 'NotAllowedError') break; }
   throw new Error(err.name === 'NotAllowedError' ? 'Camera permission is off' : err.name === 'NotFoundError' ? 'No camera found' : 'Camera is busy or unavailable');
 }
+let holding = false; window.addEventListener('message', e => { if (e.origin === location.origin && e.data && 'ball' in e.data) holding = e.data.ball; });
 function draw(img, lm) { x.drawImage(img, 0, 0, 320, 240); if (mode === 'hand') { x.strokeStyle = 'rgba(80,255,170,.75)'; x.setLineDash([7, 7]); x.lineWidth = 2; x.beginPath(); x.moveTo(0, 72); x.lineTo(320, 72); x.stroke(); x.setLineDash([]); }
-  if (!lm) return; x.strokeStyle = '#ff8a3c'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); for (const [a, b] of mode === 'hand' ? HAND : BODY) { if (lm[a][2] < .3 || lm[b][2] < .3) continue; x.moveTo(lm[a][0] * 320, lm[a][1] * 240); x.lineTo(lm[b][0] * 320, lm[b][1] * 240); } x.stroke(); }
+  if (!lm) return; x.strokeStyle = '#ff8a3c'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); for (const [a, b] of mode === 'hand' ? HAND : BODY) { if (lm[a][2] < .3 || lm[b][2] < .3) continue; x.moveTo(lm[a][0] * 320, lm[a][1] * 240); x.lineTo(lm[b][0] * 320, lm[b][1] * 240); } x.stroke();
+  if (mode === 'body' && holding) { const p = lm[15], q = lm[16], r = Math.max(9, Math.abs(lm[11][0] - lm[12][0]) * 320 * .36), cx = (p[0] + q[0]) * 160, cy = (p[1] + q[1]) * 120 - r * .55; x.fillStyle = '#e8702a'; x.strokeStyle = '#2a1408'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.moveTo(cx, cy - r); x.lineTo(cx, cy + r); x.stroke(); } }
 // Tracking runs in its own thread, so it can never hold up the game's animation.
 function worker() {
   let T; self.onmessage = async e => { const d = e.data; try {
     if (d.model) { const V = self.module.exports, body = d.mode === 'body', K = body ? V.PoseLandmarker : V.HandLandmarker; const o = { baseOptions: { modelAssetBuffer: new Uint8Array(d.model), delegate: 'CPU' }, runningMode: 'VIDEO' };
       T = await K.createFromOptions({ wasmLoaderPath: d.loader, wasmBinaryPath: d.wasm }, body ? { ...o, numPoses: 1, minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5 } : { ...o, numHands: 1, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 }); self.postMessage({ ready: 1 }); }
-    else { const r = T.detectForVideo(d.img, d.t), l = r.landmarks && r.landmarks[0]; d.img.close(); self.postMessage({ lm: l ? l.map(p => [p.x, p.y, d.mode === 'body' ? (p.visibility === undefined ? 1 : p.visibility) : 1]) : null }); }
+    else { const r = T.detectForVideo(d.img, d.t), l = r.landmarks && r.landmarks[0], w = r.worldLandmarks && r.worldLandmarks[0]; d.img.close(); self.postMessage({ lm: l ? l.map((p, i) => d.mode === 'body' ? [p.x, p.y, p.visibility === undefined ? 1 : p.visibility, ...(w ? [w[i].x, w[i].y, w[i].z] : [])] : [p.x, p.y, 1]) : null }); }
   } catch (x) { self.postMessage({ err: String(x && x.message || x) }); } };
 }
 async function background() {
@@ -34,7 +36,7 @@ async function background() {
 async function inPage() { // older WebViews without WebAssembly SIMD
   const dir = 'vendor/mediapipe/' + (mode === 'body' ? 'pose/' : 'hands/'); await script(dir + (mode === 'body' ? 'pose.js' : 'hands.js')); const o = { locateFile: f => dir + f }; let t, out = null; window.__engine = 'page';
   if (mode === 'body') { t = new Pose(o); t.setOptions({ modelComplexity: 0, smoothLandmarks: true, enableSegmentation: false, minDetectionConfidence: .5, minTrackingConfidence: .5 }); } else { t = new Hands(o); t.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: .6, minTrackingConfidence: .6 }); }
-  t.onResults(r => { const l = mode === 'body' ? r.poseLandmarks : r.multiHandLandmarks && r.multiHandLandmarks[0]; out = l ? l.map(p => [p.x, p.y, mode === 'body' ? (p.visibility === undefined ? 1 : p.visibility) : 1]) : null; });
+  t.onResults(r => { const l = mode === 'body' ? r.poseLandmarks : r.multiHandLandmarks && r.multiHandLandmarks[0]; const w = r.poseWorldLandmarks; out = l ? l.map((p, i) => mode === 'body' ? [p.x, p.y, p.visibility === undefined ? 1 : p.visibility, ...(w ? [w[i].x, w[i].y, w[i].z] : [])] : [p.x, p.y, 1]) : null; });
   return async () => { await t.send({ image: v }); return out; };
 }
 (async () => { try {

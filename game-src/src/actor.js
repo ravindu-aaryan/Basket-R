@@ -169,6 +169,12 @@ export class Actor {
     const i = Math.round(this.t0 * ANIM.fps) * 3; this.h0 = [c.H[i], c.H[i + 2]];
     if (this.shotName === 'layup') { const j = Math.round(ev.rel * ANIM.fps) * 3 + 2; this.warp = clamp((Math.hypot(hoop.x - this.pos.x, hoop.z - this.pos.z) - 0.95) / ((c.H[j] - this.h0[1]) * this.def.h), 0.4, 1.3); }
   }
+  // Which moment of the captured shot has the hands at this height? (torso lengths above the shoulders, as the camera measures it)
+  timeForHands(h) {
+    const c = this.clips[this.shotName], key = this.shotName; if (!this.curves) this.curves = {}; let K = this.curves[key];
+    if (!K) { const a = this.t0, b = c.ev.rel - 0.045, y = (n, v) => this.B[n].getWorldPosition(v).y; K = this.curves[key] = []; let top = -9; const p = new Pose(); for (let i = 0; i <= 30; i++) { const t = a + (b - a) * i / 30; this.apply(p.sample(c, t)); this.root.updateMatrixWorld(true); const s = (y('L_UpperArm', _v) + y('R_UpperArm', _v)) / 2, q = (y('L_Thigh', _v) + y('R_Thigh', _v)) / 2, w = (y('L_Hand', _v) + y('R_Hand', _v)) / 2; top = Math.max(top, (w - s) / (s - q)); K.push([top, t]); } this.apply(this.out); this.root.updateMatrixWorld(true); }
+    const lo = K[0][0], hi = K[30][0]; let i = 1; while (i < 30 && K[i][0] < h) i++; const [h0, t0] = K[i - 1], [h1, t1] = K[i]; this.driveK = clamp((h - lo) / (hi - lo + 1e-4), 0, 1); return t0 + (t1 - t0) * clamp((h - h0) / (h1 - h0 + 1e-4), 0, 1);
+  }
   _shotPose(c, t) { const p = this.pose.sample(c, t); p.h[0] -= this.h0[0]; let z = p.h[2] - this.h0[1]; if (this.shotName === 'layup') { const j = Math.round(c.ev.rel * ANIM.fps) * 3 + 2, zr = c.H[j] - this.h0[1]; z = z < zr ? z * this.warp : zr * this.warp + (z - zr) * 0.45; } p.h[2] = z; return p; }
   release() { this.mode = 'release'; }
   get atSpot() { return this.pos.distanceTo(this.target) < 0.12; }
@@ -203,13 +209,14 @@ export class Actor {
       if (this.mode === 'charge') {
         if (this.flow) { if (t < ev.rel) { t = Math.min(ev.rel, t + dt * this.flow); this.prog = 0.78 * (t - t0) / (ev.rel - t0); } else { t += dt * 0.22; this.prog += dt * 0.78 / this.dur; } this.tv = this.flow; } // held too long: hang at the top
         else {
-          if (this.drive !== undefined && this.drive !== null) { const g = t0 + (ev.dip - t0) * clamp(this.drive, 0, 1); this.dv = (this.dv || 0) + ((g - t) * 9 - (this.dv || 0)) * (1 - Math.exp(-dt * 14)); t += clamp(this.dv, -3, 3) * dt; }
+          if (this.driveT !== undefined && this.driveT !== null) { const g = clamp(this.driveT, t0, ev.rel - 0.045); t += clamp((g - t) * (1 - Math.exp(-dt * 20)), -4 * dt, 4 * dt); }
+          else if (this.drive !== undefined && this.drive !== null) { const g = t0 + (ev.dip - t0) * clamp(this.drive, 0, 1); this.dv = (this.dv || 0) + ((g - t) * 9 - (this.dv || 0)) * (1 - Math.exp(-dt * 14)); t += clamp(this.dv, -3, 3) * dt; }
           else if (t > ev.dip + 0.01) t += (ev.dip - t) * (1 - Math.exp(-dt * 7)); else t += (ev.dip - t > 0.18 ? 1.5 : Math.max(0.02, (ev.dip - t) * 8.3)) * dt;
           this.tv = 1;
         }
         this.t = t; this._shotPose(c, t);
       } else {
-        const want = this.released ? 1 : this.flow || (t < ev.dip - 0.02 ? 3 : 1.12); this.tv += (want - this.tv) * (1 - Math.exp(-dt * 16)); if (!this.flow && t >= ev.dip) this.tv = Math.min(this.tv, 1.5); t += dt * this.tv;
+        const live = this.driveT !== undefined && this.driveT !== null, want = this.released ? 1 : this.flow || (live ? 2.6 : t < ev.dip - 0.02 ? 3 : 1.12); if (live && !this.released) this.tv = Math.max(this.tv, 2); this.tv += (want - this.tv) * (1 - Math.exp(-dt * 16)); if (!this.flow && !live && t >= ev.dip) this.tv = Math.min(this.tv, 1.5); t += dt * this.tv;
         this.t = t; this._shotPose(c, t); if (t >= ev.rel && !this.released) { this.released = true; this.justReleased = true; }
         if (t >= c.dur - 0.25) this.setMode(this.after || 'idle', 0.5);
       }
