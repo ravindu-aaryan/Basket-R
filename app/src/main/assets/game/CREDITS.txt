@@ -8,5 +8,7 @@ Player and crowd models: Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft,
   being included in all copies or substantial portions. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 Basketball motion capture: CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
   The database was created with funding from NSF EIA-0196217. BVH conversion by Bruce Hahne.
+Playground sky and light: "Spruit Sunrise" by Greg Zaal, Poly Haven (CC0).
+Trees: generated with EZ-Tree by Daniel Greenheck (MIT License).
 three.js (MIT). MediaPipe Hands and Pose, Google (Apache License 2.0). Teko and Inter fonts (SIL Open Font License).
 All players and teams are fictional.

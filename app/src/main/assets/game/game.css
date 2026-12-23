@@ -41,6 +41,12 @@ h1,h2,h3,.brand,b{font-family:Teko,Impact,sans-serif;font-weight:700;line-height
 #pill.hot{background:#c9480f}#pill.go{background:#12874a}
 #pip button{position:absolute;top:0;right:0;width:32px;height:32px;font-size:20px;line-height:1;text-shadow:0 0 4px #000}
 .select #bug,.select #menubtn,.select #shoot,.select #meter,.select #toast,.over #bug,.over #shoot,.over #menubtn,.menu #shoot,.menu #menubtn,.menu #toast,.menu #meter,.loading #bug,.loading #menubtn,.loading #shoot{opacity:0;pointer-events:none;visibility:hidden}
+/* practice feedback */
+#fb{position:fixed;right:calc(1.8vh + var(--sr));top:11vh;width:min(27vw,34vh);min-width:176px;padding:.75em .95em .7em;border-radius:8px;background:rgba(9,12,22,.84);border-left:4px solid #8a90a0;opacity:0;transform:translateX(1.5em);transition:opacity .25s,transform .25s;pointer-events:none}
+#fb.show{opacity:1;transform:none}#fb.in{border-color:#35e07f}#fb.out{border-color:#ff5a4a}.charging #fb,.menu #fb,.over #fb,.select #fb{opacity:0}
+#fb .top{display:flex;justify-content:space-between;align-items:baseline}#fb .top b{font-size:1.9em}#fb .top span{font-weight:700}
+#fb .tbar{position:relative;height:7px;margin:.5em 0 .6em;border-radius:4px;background:rgba(255,255,255,.18)}#fb .tbar i{position:absolute;left:39%;width:22%;top:0;bottom:0;border-radius:4px;background:#23d978}#fb .tbar u{position:absolute;top:-4px;width:4px;height:15px;margin-left:-2px;border-radius:2px;background:#fff}
+#fb .nums{display:flex;gap:1.2em;font-size:.86em;opacity:.95}#fb .nums b{font-size:1.35em}#fb p{margin:.45em 0 0;font-size:.92em;line-height:1.3;color:#ffe3c4}
 /* front end */
 section{position:fixed;inset:0;display:none}
 .select #select{display:block;background:linear-gradient(90deg,rgba(5,7,14,.0) 42%,rgba(5,7,14,.78) 74%)}
@@ -48,7 +54,7 @@ section{position:fixed;inset:0;display:none}
 .head{position:absolute;top:2.6vh;left:calc(3.4vh + var(--sl));text-shadow:0 2px 12px #000}
 .who{position:absolute;right:calc(4vh + var(--sr));top:5vh;width:min(47vw,62vh)}
 #s-role{font-weight:600;opacity:.85}#s-name{font-size:calc(var(--u)*7.4);color:#fff;margin:.06em 0 0}#s-style{margin:.5em 0 1.1em;opacity:.85}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin-bottom:.6em}.modes.lv{grid-template-columns:repeat(3,1fr)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin-bottom:.6em}.modes{grid-template-columns:repeat(6,1fr)}.modes>button{grid-column:span 2}.modes>button:nth-child(1):nth-last-child(5),.modes>button:nth-child(2):nth-last-child(4){grid-column:span 3}.modes.two{grid-template-columns:1fr 1fr}.modes.two>button{grid-column:auto}
 .modes button,.seg button{min-height:max(40px,5.6vh);padding:.3em .6em;border-radius:7px;background:rgba(255,255,255,.1);font-weight:600}
 .modes button.on,.seg button.on{background:#f5f3ee;color:var(--ink)}
 .go{display:flex;gap:.6em;margin-top:1em}
@@ -74,3 +80,6 @@ section{position:fixed;inset:0;display:none}
 .busy::after{content:"";position:fixed;inset:0;background:rgba(5,7,14,.6)}
 @media (max-aspect-ratio:1/1){.who{left:5vw;right:5vw;width:auto;top:auto;bottom:21vh}.select #select{background:linear-gradient(transparent 40%,rgba(5,7,14,.85) 66%)}#cards{overflow-x:auto;justify-content:flex-start;touch-action:pan-x}#cards button{flex:0 0 12vh;height:12vh}.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){#toast.show{animation-timing-function:step-end}}
+#chart{position:absolute;right:calc(6vh + var(--sr));top:50%;transform:translateY(-50%);height:min(64vh,40vw);border-radius:8px}#o-stars{font-size:calc(var(--u)*2.6);line-height:1;color:#ffc94a;letter-spacing:.08em}#o-note{max-width:44vw;margin:.3em 0 0!important;font-size:1em!important}
+.modes button{line-height:1.12}
+@media (max-height:460px){.who{top:1.6vh}#s-style{display:none}#s-name{font-size:calc(var(--u)*5);margin-bottom:.12em}.modes{gap:.4em;margin-bottom:.4em}.modes button{min-height:36px;font-size:.94em}.go{margin-top:.5em}.pri,.sec{min-height:42px}#cards button{height:13.5vh}#over h1{font-size:calc(var(--u)*4.6)}#over p{margin-bottom:.6em}}

@@ -77,7 +77,8 @@ def kit(P,N,img,jm,sm,skin,c,fem,skinsrc,skindst,part):
     ss=((np.abs(x)>.135)&(np.abs(P[...,1]-cy)<.028)); s=np.where(ss[...,None],tr*np.clip(lum/200,.5,1.2)[...,None] if part!='low' else tr*sh,s)
     jm=blurm(jm,.8)[...,None]; sm=blurm(sm,.8)[...,None]
     return np.clip(out*(1-jm)*(1-sm)+j*jm+s*sm*(1-jm),0,255)
-def save(a,f,q=88): Image.fromarray(a.astype(np.uint8)).resize((1024,1024),Image.LANCZOS).save(OUT+f,quality=q)
+def save(a,f,q=88):
+    im=Image.fromarray(a.astype(np.uint8)); im=im if (f.endswith(('_head.jpg','_body.jpg','_low.jpg'))) else im.resize((1024,1024),Image.LANCZOS); im.save(OUT+f,quality=83 if im.size[0]>1024 else q)
 S=2048
 def fill(img,P):  # dilate colours outside uv islands
     im=Image.fromarray(img.astype(np.uint8)); m=~np.isnan(P[...,0]); base=img*m[...,None]; w=m.astype(np.float32); acc=base.copy(); ww=w.copy()

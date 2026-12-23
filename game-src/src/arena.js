@@ -3,8 +3,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { HOOP, RIM_R, RIM_TUBE, BALL_R, BOARD, BASELINE_Z, HALF_Z } from './config.js';
 import { tex } from './actor.js';
 
-const box = (w, h, d, x, y, z, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
-const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+export const box = (w, h, d, x, y, z, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (ry) g.rotateY(ry); g.translate(x, y, z); return g; };
+export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 // Light environment used for reflections on skin, glass and hardwood: dark bowl, rows of bright panels.
 function envMap(renderer) {
@@ -15,7 +15,7 @@ function envMap(renderer) {
   const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, 0.02).texture; p.dispose(); return t;
 }
 
-class Net { // small verlet cloth hanging from the rim
+export class Net { // small verlet cloth hanging from the rim
   constructor(parent, cx, cy, cz) {
     this.c = new THREE.Vector3(cx, cy, cz); const N = this.N = 16, M = this.M = 8; this.p = new Float32Array(N * M * 3); this.o = new Float32Array(N * M * 3); this.rest = new Float32Array(N * M * 3); this.sleep = 0;
     const prof = [1, 0.93, 0.83, 0.74, 0.67, 0.62, 0.60, 0.62];
@@ -52,14 +52,14 @@ export class Arena {
     s.environment = envMap(this.r); s.environmentIntensity = 0.42;
     const [court, crowd] = await Promise.all([tex(b + 'court.jpg', true, true), tex(b + 'crowd.webp', true, true)]); progress && progress();
     this.group = new THREE.Group(); s.add(this.group);
-    this._lights(); this._floor(court); this.net = this._hoop(1); this._hoop(-1); this._stands(crowd); this._boards(); this._rig();
+    this._lights(); this._floor(court); this.net = this._hoop(1); this._hoop(-1); this._stands(crowd); this._boards(); this._rig(); this._party();
   }
   _lights() {
-    const s = this.scene; s.add(new THREE.HemisphereLight(0xe8eeff, 0x9a6a3c, 0.55));
+    const s = this.scene; this.hemi = new THREE.HemisphereLight(0xe8eeff, 0x9a6a3c, 0.55); s.add(this.hemi); this.kd = [4.5, 14, 3.5];
     const k = this.key = new THREE.DirectionalLight(0xfff3e0, 2.5); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -0.0004; k.shadow.normalBias = 0.02; k.shadow.radius = 5; const c = k.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = 2; c.far = 30; s.add(k, k.target);
-    const f = new THREE.DirectionalLight(0xdfe8ff, 1.15); f.position.set(-9, 11, 9); s.add(f); const r = new THREE.DirectionalLight(0xffe2c0, 0.9); r.position.set(-5, 9, -13); s.add(r);
+    const f = new THREE.DirectionalLight(0xdfe8ff, 1.15); f.position.set(-9, 11, 9); s.add(f); const r = new THREE.DirectionalLight(0xffe2c0, 0.9); r.position.set(-5, 9, -13); s.add(r); this.fill = f; this.back = r;
   }
-  focusShadow(x, z) { x = Math.round(x * 2) / 2; z = Math.round(z * 2) / 2; if (x === this.sx && z === this.sz) return; this.sx = x; this.sz = z; this.key.target.position.set(x, 0, z); this.key.position.set(x + 4.5, 14, z + 3.5); }
+  focusShadow(x, z) { x = Math.round(x * 2) / 2; z = Math.round(z * 2) / 2; if (x === this.sx && z === this.sz) return; this.sx = x; this.sz = z; this.key.target.position.set(x, 0, z); this.key.position.set(x + this.kd[0], this.kd[1], z + this.kd[2]); }
   _floor(court) {
     const rt = this.rt = new THREE.WebGLRenderTarget(512, 288, { samples: 0, type: THREE.HalfFloatType }); rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter; this.mirrorCam = new THREE.PerspectiveCamera(); this.reflM = { value: new THREE.Matrix4() }; this.reflOn = { value: 0 };
     court.anisotropy = 8; const m = this.floorMat = new THREE.MeshStandardMaterial({ map: court, roughness: 0.32, metalness: 0, envMapIntensity: 0.75 });
@@ -155,11 +155,27 @@ export class Arena {
     const c = canvas(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 1, 32, 32, 32); g.addColorStop(0, 'rgba(255,246,228,1)'); g.addColorStop(0.18, 'rgba(255,238,210,.5)'); g.addColorStop(1, 'rgba(255,230,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); this.glowTex = new THREE.CanvasTexture(c);
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); this.glows = new THREE.Points(pg, new THREE.PointsMaterial({ map: this.glowTex, size: 3.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.75, fog: false })); this.group.add(this.glows);
   }
+  // the arena and the playground share one set of lights
+  show(on) {
+    this.group.visible = on; this.sx = undefined; if (!on) return; const s = this.scene; s.background = this.bg || (this.bg = new THREE.Color(0x07080d)); s.fog = this.fog || (this.fog = s.fog); s.environment = this.env || (this.env = s.environment); s.environmentIntensity = 0.42;
+    this.kd = [4.5, 14, 3.5]; this.key.color.set(0xfff3e0); this.key.intensity = 2.5; this.hemi.color.set(0xe8eeff); this.hemi.groundColor.set(0x9a6a3c); this.hemi.intensity = 0.55; this.fill.intensity = 1.15; this.fill.color.set(0xdfe8ff); this.back.intensity = 0.9;
+  }
+  _party() { // confetti cannon and camera flashes
+    const n = 260, g = new THREE.PlaneGeometry(0.075, 0.05), m = this.conf = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), n); m.frustumCulled = false; m.visible = false; const C = [0xff7a2f, 0xffd24a, 0xffffff, 0x3f7dff, 0x2bd97c, 0xff4d6a], c = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(C[i % C.length])); this.cp = Array.from({ length: n }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), a: new THREE.Euler(), w: 0, l: 0 })); this.scene.add(m);
+    const k = 46, p = new Float32Array(k * 3); this.fl = new Float32Array(k); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(p, 3)); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(k * 3), 3)); this.flash = new THREE.Points(q, new THREE.PointsMaterial({ map: this.glowTex, size: 1.5, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); this.flash.frustumCulled = false; this.flash.visible = false; this.group.add(this.flash);
+  }
+  confetti(x, z) { for (const o of this.cp) { const a = Math.random() * 6.28, s = 0.4 + Math.random() * 3.4; o.p.set(x + Math.cos(a) * s, 4.2 + Math.random() * 3.2, z + Math.sin(a) * s); o.v.set((Math.random() - 0.5) * 1.2, -0.7 - Math.random() * 0.8, (Math.random() - 0.5) * 1.2); o.a.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); o.w = 2 + Math.random() * 7; o.l = 5 + Math.random() * 1.5; } this.conf.visible = true; }
+  party(dt) {
+    if (this.conf.visible) { const M = _M, Qn = _Q, S = _S; let any = false; this.cp.forEach((o, i) => { if (o.l > 0) { any = true; o.l -= dt; if (o.p.y > 0.015) { o.p.addScaledVector(o.v, dt); o.p.x += Math.sin(o.l * 3 + i) * 0.5 * dt; o.a.x += o.w * dt; o.a.y += o.w * 0.6 * dt; } else { o.p.y = 0.012; o.a.set(-Math.PI / 2, 0, o.a.z); } } const s = Math.max(0, Math.min(1, o.l * 1.4)); M.compose(o.p, Qn.setFromEuler(o.a), S.set(s, s, s)); this.conf.setMatrixAt(i, M); }); this.conf.instanceMatrix.needsUpdate = true; this.conf.visible = any; }
+    const on = this.excite > 0.45 && this.group.visible; if (on || this.flash.visible) { const P = this.flash.geometry.attributes.position, C = this.flash.geometry.attributes.color; let any = false; for (let i = 0; i < this.fl.length; i++) { if (this.fl[i] <= 0 && on && Math.random() < dt * 1.6) { this.fl[i] = 1; const a = Math.random() * 6.28, r = 17 + Math.random() * 9; P.setXYZ(i, Math.cos(a) * r * 0.86, 1.6 + (r - 17) * 0.48 + Math.random(), HALF_Z + Math.sin(a) * r * 1.3); } const f = this.fl[i] = Math.max(0, this.fl[i] - dt * 9); if (f > 0) any = true; C.setXYZ(i, f * 1.6, f * 1.7, f * 1.9); } P.needsUpdate = C.needsUpdate = true; this.flash.visible = any || on; }
+  }
   cheer(v) { this.exciteT = Math.max(this.exciteT, v); }
   update(dt, ball) {
+    this.party(dt); if (!this.group.visible) { this.excite *= 1 - dt; return; }
     this.time += dt; this.u.time.value = this.time; this.exciteT = Math.max(this.base0 || 0.04, this.exciteT - dt * 0.33); this.excite += (this.exciteT - this.excite) * (1 - Math.exp(-dt * (this.exciteT > this.excite ? 9 : 2.5))); this.u.ex.value = this.excite;
     this.ribbonA.offset.x = this.ribbonHot.offset.x = this.time * 0.03; this.ribbonB.offset.x = -this.time * 0.02; this.net.update(dt, ball);
     if (this.ledT > 0) { this.ledT -= dt; this.led.visible = this.ledT > 0 && (this.ledT * 9 % 1) > 0.25; }
   }
   setHot(h) { if (this.hot === h) return; this.hot = h; this.base0 = h ? 0.3 : 0.04; this.stripUp.material.map = h ? this.ribbonHot : this.ribbonA; }
 }
+const _M = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _S = new THREE.Vector3();

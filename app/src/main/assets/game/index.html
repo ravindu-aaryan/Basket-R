@@ -19,6 +19,7 @@
 </header>
 <button id="menubtn" data-act="menu" aria-label="Menu"><i></i><i></i><i></i></button>
 <div id="toast" role="status"></div>
+<div id="fb"><div class="top"><b id="fb-res"></b><span id="fb-time"></span></div><div class="tbar"><i></i><u id="fb-mark"></u></div><div class="nums"><span>Arc <b id="fb-arc"></b></span><span>From <b id="fb-dist"></b></span></div><p id="fb-tip"></p></div>
 <div id="meter"><div class="track"><div class="zone"></div><div id="m-fill"></div></div></div>
 <button id="shoot" aria-label="Hold to shoot, release in the green"><span>HOLD</span></button>
 <div id="pip"><div id="pipview"><div id="pill"></div></div><button data-act="camoff" aria-label="Turn camera off">&times;</button></div>
@@ -26,7 +27,9 @@
 <section id="select">
   <div class="head"><div class="brand">SKYHOOPS <em>3D</em></div></div>
   <div class="who"><div id="s-role"></div><h1 id="s-name"></h1><p id="s-style"></p>
-    <div class="modes"><button data-mode="world">Around the World</button><button data-mode="versus">Versus</button><button data-mode="contest">60s Shootout</button><button data-mode="free">Free Shoot</button></div>
+    <div class="modes"><button data-mode="training">Training</button><button data-mode="world">Around World</button><button data-mode="versus">Versus</button><button data-mode="contest">60s Shootout</button><button data-mode="free">Free Shoot</button></div>
+    <div class="modes lv" data-drills hidden></div>
+    <div class="modes two" data-venues><button data-venue="arena">Arena</button><button data-venue="park">Playground</button></div>
     <div class="modes lv" data-levels hidden><button data-level="rookie">Rookie</button><button data-level="pro">Pro</button><button data-level="legend">Legend</button></div>
     <div class="go"><button class="pri" data-act="play" data-first>Play</button><button class="sec" data-act="playcam">Play with camera</button></div>
   </div>
@@ -43,10 +46,12 @@
         <div class="seg"><button data-style="body">Full body</button><button data-style="motion">Hand flick</button><button data-style="pinch">Grab</button></div>
         <p id="tip"></p>
         <h3>Game mode</h3>
-        <div class="seg wrap"><button data-mode="world">World</button><button data-mode="versus">Versus</button><button data-mode="contest">60s</button><button data-mode="free">Free</button></div>
+        <div class="seg wrap"><button data-mode="training">Training</button><button data-mode="world">World</button><button data-mode="versus">Versus</button><button data-mode="contest">60s</button><button data-mode="free">Free</button></div>
+        <div class="seg wrap" data-drills hidden style="margin-top:.6em"></div>
         <div data-levels hidden><h3>Opponent</h3><div class="seg"><button data-level="rookie">Rookie</button><button data-level="pro">Pro</button><button data-level="legend">Legend</button></div></div>
       </div>
       <div class="col">
+        <div data-venues><h3>Court</h3><div class="seg"><button data-venue="arena">Arena</button><button data-venue="park">Playground</button></div></div>
         <h3>View</h3>
         <div class="seg"><button data-view="shoulder">Player</button><button data-view="broadcast">TV</button><button data-view="follow">Follow</button></div>
         <h3>Graphics</h3>
@@ -60,10 +65,11 @@
 </section>
 
 <section id="over">
-  <h1 id="o-title"></h1><p id="o-sub"></p>
+  <div id="o-stars" hidden></div><h1 id="o-title"></h1><p id="o-sub"></p>
   <div class="stats"><div><b id="o-score">0</b>Score</div><div><b id="o-acc">-</b>Accuracy</div><div><b id="o-streak">0</b>Best streak</div></div>
-  <div id="o-best"></div>
-  <div class="go"><button class="pri" data-act="again" data-first>Play again</button><button class="sec" data-act="players">Change player</button></div>
+  <div id="o-best"></div><p id="o-note" hidden></p>
+  <div class="go"><button class="pri" data-act="again" data-first>Play again</button><button class="sec" data-act="players">Main menu</button></div>
+  <canvas id="chart" width="420" height="380" hidden></canvas>
 </section>
 
 <div id="load"><div class="brand">SKYHOOPS <em>3D</em></div><div class="lb"><div id="bar"></div></div><p id="loadmsg">Opening the arena</p></div>

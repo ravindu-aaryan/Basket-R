@@ -76,6 +76,7 @@ def cmu(rig,f,a,b,yaw=None,loop=0,aim=None,drift='zero',mirror=False):
         vel=(h2-H[0])[[0,2]]/(loop/60); H=H+(H[:1]-h2[None])*u[:,0]
     elif drift=='zero':
         u=np.linspace(0,1,F)[:,None];u=u*u*(3-2*u); e=(H[-1]-H[0])*[1,0,1]; H=H-e*u; vel=np.zeros(2)
+    else: vel=np.zeros(2)
     H=fk_ground(rig,Q,H)
     return Q,H,vel
 def cont(Q):
@@ -118,3 +119,16 @@ def rb(rig,name,a=0,b=None,step=1,loop=False):
             u=(j+1)/(k+1);u=u*u*(3-2*u);t=F-k+j;q0=Q[0]*np.sign((Q[0]*Q[t]).sum(-1,keepdims=True));Q[t]=Q[t]*(1-u)+q0*u;H[t]=H[t]*(1-u)+H[0]*u
         Q/=np.linalg.norm(Q,axis=-1,keepdims=True)
     return Q,fk_ground(rig,Q,H),np.zeros(2),round(err,1)
+def cmu_fast(rig,P,R,J,frames):
+    n={j['n']:i for i,j in enumerate(J)};C={};RT=R[0];PT=P[0];k=(rig.P[B+'L Thigh'][1]-rig.P[B+'L Foot'][1])/(PT[n['LeftUpLeg'],1]-PT[n['LeftFoot'],1])
+    for bn,s in MAP.items():
+        t=bn.split()[-1]
+        if t in CH: side=bn.split()[1];pre='Left' if side=='L' else 'Right';C[bn]=swing(rig.P[f'{B}{side} {CH[t]}']-rig.P[bn],PT[n[pre+SC[s[len(pre):]]]]-PT[n[s]])
+        elif t=='Hand': C[bn]=C[f"{B}{bn.split()[1]} Forearm"]
+        else: C[bn]=np.eye(3)
+    Q=[];H=[]
+    for t in frames:
+        sd=P[t,n['LeftUpLeg']]-P[t,n['RightUpLeg']];Y=yrot(-np.arctan2(-sd[2],sd[0]));w={}
+        for nm in rig.name: w[nm]=Y@R[t,n[MAP[nm]]]@RT[n[MAP[nm]]].T@C[nm]@rig.W[nm] if nm in MAP else (w[rig.par[nm]] if rig.par[nm] else np.eye(3))@rig.L[nm]
+        Q.append(np.stack([m2q(w[rig.par[b]].T@w[b]) for b in BONES]));H.append(P[t,0]*[0,1,0]*k)
+    return np.array(Q),fk_ground(rig,np.array(Q),np.array(H))

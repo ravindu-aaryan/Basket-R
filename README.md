@@ -8,9 +8,11 @@ Open the **Releases** page of this repo and download `SkyHoops3D.apk` from the *
 
 ## Play
 
-- **Touch:** hold anywhere (or HOLD), release when the meter is in the green. Drag while holding to aim by hand.
+- **Touch:** hold anywhere (or HOLD), and let go at the top of the jump, when the meter reaches the green. The meter follows the real shooting motion. A quick tap is a pump fake. Drag while holding to aim by hand.
 - **Camera:** choose **Play with camera**. *Full body* (default): stand 2-3 m back, hands down, then shoot up over your head. *Hand flick* and *Grab* work close to the phone. A steady, repeatable motion is rewarded: the game learns your own shooting speed.
 - **Remote / keyboard / gamepad:** OK, Enter, Space or A = hold and release the shot. D-pad = move. Menu = pause. Back = back.
+- **Training (outdoor playground):** Form Shooting, Free Throws, Layups, Mid-Range, Spot-Up Threes and Open Court. Every shot shows your timing in milliseconds, arc and a coaching tip; each drill ends with stars, a shot chart and advice.
+- **Courts:** Arena or Playground for every other mode.
 - **Modes:** Around the World, Versus (AI opponent: Rookie, Pro, Legend), 60s Shootout, Free Shoot.
 - **Graphics:** Auto adjusts to the device. Force Low/Med/High in the pause menu.
 
