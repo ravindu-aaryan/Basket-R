@@ -43,3 +43,10 @@ jobs:
             --target "${{ github.sha }}" \
             --title "SkyHoops 3D (latest build)" \
             --notes "Install SkyHoops3D.apk on your Android phone. Allow camera access to shoot with hand motions. Cast/mirror your phone to a TV to play on the big screen."
+
+      - name: Publish the browser version (gh-pages branch)
+        run: |
+          cp -r app/src/main/assets/game /tmp/site && touch /tmp/site/.nojekyll && cd /tmp/site
+          git init -q -b gh-pages && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Browser version of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

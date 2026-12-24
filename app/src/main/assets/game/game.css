@@ -93,3 +93,10 @@ section{position:fixed;inset:0;display:none}
 #form i{font-style:normal;font-weight:700;padding:.35em .8em;border-radius:6px;background:rgba(9,12,22,.84);color:#ffb0a6}#form i::before{content:"\2715  "}#form i.ok{color:#7df0ae}#form i.ok::before{content:"\2713  "}
 .menu #steps,.menu #guide,.menu #form,.over #steps,.over #guide,.over #form,.select #steps,.select #guide,.select #form{display:none!important}
 .cam #meter{opacity:0!important}
+
+#turn{display:none}
+@media (orientation:portrait){
+  .webphone #turn{display:block;position:fixed;z-index:60;left:50%;top:64px;transform:translateX(-50%);padding:9px 16px;border-radius:99px;background:#ff7a2e;color:#12100e;font-weight:700;font-size:14px;white-space:nowrap;pointer-events:none}
+  .webphone.loading #turn{display:none}
+  .webphone .go{flex-wrap:wrap}.webphone .go button{flex:1 1 100%}
+}

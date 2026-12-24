@@ -1,5 +1,7 @@
 # SkyHoops 3D (Basket-R)
 
+**Play in a browser:** https://ravindu-aaryan.github.io/Basket-R/
+
 A realistic 3D basketball shooting game for Android phones and Android TV. Shoot with your real body through the camera, with eight human players animated from real basketball motion capture, in a full arena.
 
 ## Download
