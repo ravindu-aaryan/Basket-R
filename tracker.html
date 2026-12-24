@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#05070c;overflow:hidden}canvas{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}video{position:absolute;width:2px;height:2px;opacity:0}</style></head>
+<body><video id="v" playsinline muted></video><canvas id="c" width="320" height="240"></canvas>
+<script>
+const mode = new URLSearchParams(location.search).get('mode') === 'body' ? 'body' : 'hand', post = m => parent.postMessage(m, location.origin), v = document.getElementById('v'), c = document.getElementById('c'), x = c.getContext('2d');
+const script = u => new Promise((r, j) => { const s = document.createElement('script'); s.src = u; s.onload = r; s.onerror = () => j(new Error('tracker files missing')); document.head.append(s); });
+const HAND = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]], BODY = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+async function camera() { // phones: front camera. TVs: any USB webcam, which reports no facing mode
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('No camera support on this device');
+  const size = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }; let err;
+  for (const q of [{ ...size, facingMode: 'user' }, size, true]) try { return await navigator.mediaDevices.getUserMedia({ video: q, audio: false }); } catch (e) { err = e; if (e.name === 'NotAllowedError') break; }
+  throw new Error(err.name === 'NotAllowedError' ? 'Camera permission is off' : err.name === 'NotFoundError' ? 'No camera found' : 'Camera is busy or unavailable');
+}
+let holding = false; window.addEventListener('message', e => { if (e.origin === location.origin && e.data && 'ball' in e.data) holding = e.data.ball; });
+function draw(img, lm) { x.drawImage(img, 0, 0, 320, 240); if (mode === 'hand') { x.strokeStyle = 'rgba(80,255,170,.75)'; x.setLineDash([7, 7]); x.lineWidth = 2; x.beginPath(); x.moveTo(0, 72); x.lineTo(320, 72); x.stroke(); x.setLineDash([]); }
+  if (!lm) return; x.strokeStyle = '#ff8a3c'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); for (const [a, b] of mode === 'hand' ? HAND : BODY) { if (lm[a][2] < .3 || lm[b][2] < .3) continue; x.moveTo(lm[a][0] * 320, lm[a][1] * 240); x.lineTo(lm[b][0] * 320, lm[b][1] * 240); } x.stroke();
+  if (mode === 'body' && holding) { const p = lm[15], q = lm[16], r = Math.max(9, Math.abs(lm[11][0] - lm[12][0]) * 320 * .36), cx = (p[0] + q[0]) * 160, cy = (p[1] + q[1]) * 120 - r * .55; x.fillStyle = '#e8702a'; x.strokeStyle = '#2a1408'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.moveTo(cx, cy - r); x.lineTo(cx, cy + r); x.stroke(); } }
+// Tracking runs in its own thread, so it can never hold up the game's animation.
+function worker() {
+  let T; self.onmessage = async e => { const d = e.data; try {
+    if (d.model) { const V = self.module.exports, body = d.mode === 'body', K = body ? V.PoseLandmarker : V.HandLandmarker; const o = { baseOptions: { modelAssetBuffer: new Uint8Array(d.model), delegate: 'CPU' }, runningMode: 'VIDEO' };
+      T = await K.createFromOptions({ wasmLoaderPath: d.loader, wasmBinaryPath: d.wasm }, body ? { ...o, numPoses: 1, minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5 } : { ...o, numHands: 1, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 }); self.postMessage({ ready: 1 }); }
+    else { const r = T.detectForVideo(d.img, d.t), l = r.landmarks && r.landmarks[0], w = r.worldLandmarks && r.worldLandmarks[0]; d.img.close(); self.postMessage({ lm: l ? l.map((p, i) => d.mode === 'body' ? [p.x, p.y, p.visibility === undefined ? 1 : p.visibility, ...(w ? [w[i].x, w[i].y, w[i].z] : [])] : [p.x, p.y, 1]) : null }); }
+  } catch (x) { self.postMessage({ err: String(x && x.message || x) }); } };
+}
+async function background() {
+  if (!window.Worker || !window.createImageBitmap || !window.OffscreenCanvas) throw new Error('not supported');
+  const get = async (f, k) => { const r = await fetch('vendor/vision/' + f); if (!r.ok) throw new Error(f); return r[k](); }, url = (d, t) => URL.createObjectURL(new Blob([d], { type: t }));
+  const [lib, loader, wasm, model] = await Promise.all([get('vision_bundle_cjs.js', 'text'), get('vision_wasm_internal.js', 'text'), get('vision_wasm_internal.wasm', 'arrayBuffer'), get((mode === 'body' ? 'pose' : 'hand') + '.task', 'arrayBuffer')]);
+  const w = new Worker(url('self.exports={};self.module={exports:self.exports};\n' + lib + '\n;(' + worker + ')();', 'text/javascript'));
+  const ask = (m, tr, ms) => new Promise((r, j) => { const to = setTimeout(() => j(new Error('timeout')), ms); w.onmessage = e => { clearTimeout(to); e.data.err ? j(new Error(e.data.err)) : r(e.data); }; w.onerror = e => { clearTimeout(to); j(new Error(e.message || 'worker failed')); }; w.postMessage(m, tr); });
+  try { await ask({ mode, model, loader: url(loader, 'text/javascript'), wasm: url(wasm, 'application/wasm') }, [model], 25000); } catch (e) { w.terminate(); throw e; }
+  const opt = { resizeWidth: 480, resizeHeight: Math.round(480 * v.videoHeight / v.videoWidth), resizeQuality: 'low' }; let t = 0; window.__engine = 'background';
+  return async () => { const img = await createImageBitmap(v, opt); t = Math.max(t + 1, Math.round(performance.now())); return (await ask({ mode, img, t }, [img], 4000)).lm; };
+}
+async function inPage() { // older WebViews without WebAssembly SIMD
+  const dir = 'vendor/mediapipe/' + (mode === 'body' ? 'pose/' : 'hands/'); await script(dir + (mode === 'body' ? 'pose.js' : 'hands.js')); const o = { locateFile: f => dir + f }; let t, out = null; window.__engine = 'page';
+  if (mode === 'body') { t = new Pose(o); t.setOptions({ modelComplexity: 0, smoothLandmarks: true, enableSegmentation: false, minDetectionConfidence: .5, minTrackingConfidence: .5 }); } else { t = new Hands(o); t.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: .6, minTrackingConfidence: .6 }); }
+  t.onResults(r => { const l = mode === 'body' ? r.poseLandmarks : r.multiHandLandmarks && r.multiHandLandmarks[0]; const w = r.poseWorldLandmarks; out = l ? l.map((p, i) => mode === 'body' ? [p.x, p.y, p.visibility === undefined ? 1 : p.visibility, ...(w ? [w[i].x, w[i].y, w[i].z] : [])] : [p.x, p.y, 1]) : null; });
+  return async () => { await t.send({ image: v }); return out; };
+}
+(async () => { try {
+  const s = await camera(); v.srcObject = s; await v.play(); s.getVideoTracks()[0].addEventListener('ended', () => post({ sky: 'error', text: 'Camera disconnected' })); post({ sky: 'status', text: 'Loading AI...' });
+  let engine; try { engine = await background(); } catch (e) { console.log('background tracking unavailable, using page tracking: ' + e.message); engine = await inPage(); }
+  let busy = false, bad = 0, lastT = -1, lastDraw = 0; const again = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop);
+  const loop = async () => { again(); if (busy || v.readyState < 2 || v.currentTime === lastT || document.hidden) return; busy = true; lastT = v.currentTime; try { const lm = await engine(); const n = performance.now(); if (n - lastDraw > 55) { lastDraw = n; draw(v, lm); } post({ sky: mode, lm }); bad = 0; } catch (e) { if (++bad > 20) { post({ sky: 'error', text: 'Motion tracking stopped' }); bad = -1e9; } } busy = false; }; loop();
+} catch (e) { post({ sky: 'error', text: e.message || 'Camera unavailable' }); } })();
+</script></body></html>

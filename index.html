@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SkyHoops 3D</title>
+<meta name="description" content="3D basketball in your browser. Shoot by touch, keyboard, or a real two-hand shot in front of your camera.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="loading">
+<div id="gl"></div>
+<div id="vig"></div>
+
+<header id="bug">
+  <div class="side"><img id="h-face" alt=""><span id="h-name"></span><b id="h-score">0</b></div>
+  <div class="mid"><b id="h-mid"></b><small id="h-lab"></small></div>
+  <div class="side opp" id="h-opp" hidden><b id="h-oscore">0</b><span id="h-oname"></span><img id="h-oface" alt=""></div>
+  <div id="h-streak"></div>
+</header>
+<button id="menubtn" data-act="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+<div id="toast" role="status"></div>
+<div id="fb"><div class="top"><b id="fb-res"></b><span id="fb-time"></span></div><div class="tbar"><i></i><u id="fb-mark"></u></div><div class="nums"><span>Arc <b id="fb-arc"></b></span><span>From <b id="fb-dist"></b></span></div><p id="fb-tip"></p></div>
+<div id="meter"><div class="track"><div class="zone"></div><div id="m-fill"></div></div></div>
+<button id="shoot" aria-label="Hold to shoot, release in the green"><span>HOLD</span></button>
+<div id="steps"><span data-s="1">Hold</span><span data-s="2">Rise</span><span data-s="3">Release</span></div>
+<div id="form"></div>
+<div id="guide"><figure><img src="models/guide1.webp" alt=""><figcaption>Hold the ball in both hands</figcaption></figure><figure><img src="models/guide2.webp" alt=""><figcaption>Bend and bring it up</figcaption></figure><figure><img src="models/guide3.webp" alt=""><figcaption>Release above your head</figcaption></figure></div>
+<div id="pip"><div id="pipview"><div id="pill"></div></div><button data-act="camoff" aria-label="Turn camera off">&times;</button></div>
+
+<section id="select">
+  <div class="head"><div class="brand">SKYHOOPS <em>3D</em></div></div>
+  <div class="who"><div id="s-role"></div><h1 id="s-name"></h1><p id="s-style"></p>
+    <div class="modes"><button data-mode="training">Training</button><button data-mode="world">Around World</button><button data-mode="versus">Versus</button><button data-mode="contest">60s Shootout</button><button data-mode="free">Free Shoot</button></div>
+    <div class="modes lv" data-drills hidden></div>
+    <div class="modes two" data-venues><button data-venue="arena">Arena</button><button data-venue="park">Playground</button></div>
+    <div class="modes lv" data-levels hidden><button data-level="rookie">Rookie</button><button data-level="pro">Pro</button><button data-level="legend">Legend</button></div>
+    <div class="go"><button class="pri" data-act="play" data-first>Play</button><button class="sec" data-act="playcam">Play with camera</button></div>
+  </div>
+  <div id="cards"></div>
+</section>
+
+<section id="menu">
+  <div class="sheet">
+    <div class="bar"><h2>Paused</h2><button class="pri" data-act="resume" data-first>Resume</button></div>
+    <div class="grid">
+      <div class="col">
+        <h3>Camera shooting</h3>
+        <button class="row" data-act="camera"><span>Shoot with my body</span><i>Off</i></button>
+        <div class="seg"><button data-style="shot">Two hands</button><button data-style="motion">Hand flick</button><button data-style="pinch">Grab</button></div>
+        <p id="tip"></p>
+        <h3>Game mode</h3>
+        <div class="seg wrap"><button data-mode="training">Training</button><button data-mode="world">World</button><button data-mode="versus">Versus</button><button data-mode="contest">60s</button><button data-mode="free">Free</button></div>
+        <div class="seg wrap" data-drills hidden style="margin-top:.6em"></div>
+        <div data-levels hidden><h3>Opponent</h3><div class="seg"><button data-level="rookie">Rookie</button><button data-level="pro">Pro</button><button data-level="legend">Legend</button></div></div>
+      </div>
+      <div class="col">
+        <div data-venues><h3>Court</h3><div class="seg"><button data-venue="arena">Arena</button><button data-venue="park">Playground</button></div></div>
+        <h3>View</h3>
+        <div class="seg"><button data-view="shoulder">Player</button><button data-view="broadcast">TV</button><button data-view="follow">Follow</button></div>
+        <h3>Graphics</h3>
+        <div class="seg"><button data-quality="auto">Auto</button><button data-quality="low">Low</button><button data-quality="med">Med</button><button data-quality="high">High</button></div>
+        <button class="row" data-act="sound"><span>Sound</span><i>On</i></button>
+        <button class="row" data-act="players"><span>Change player</span><i>&rsaquo;</i></button>
+        <div id="spots"><h3>Court spot</h3><div class="seg wrap" id="spotrow"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="over">
+  <div id="o-stars" hidden></div><h1 id="o-title"></h1><p id="o-sub"></p>
+  <div class="stats"><div><b id="o-score">0</b>Score</div><div><b id="o-acc">-</b>Accuracy</div><div><b id="o-streak">0</b>Best streak</div></div>
+  <div id="o-best"></div><p id="o-note" hidden></p>
+  <div class="go"><button class="pri" data-act="again" data-first>Play again</button><button class="sec" data-act="players">Main menu</button></div>
+  <canvas id="chart" width="420" height="380" hidden></canvas>
+</section>
+
+<div id="load"><div class="brand">SKYHOOPS <em>3D</em></div><div class="lb"><div id="bar"></div></div><p id="loadmsg">Opening the arena</p></div>
+<div id="turn">Turn your phone sideways to play</div>
+<script src="web.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
